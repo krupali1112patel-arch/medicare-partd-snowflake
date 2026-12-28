@@ -1,3 +1,4 @@
+-- Step 1: compute, cost guardrails and storage layers
 USE ROLE ACCOUNTADMIN;
 
 -- Compute: the smallest size, pauses after 60 seconds of no use
@@ -14,11 +15,14 @@ CREATE OR REPLACE RESOURCE MONITOR PARTD_MONITOR
            ON 100 PERCENT DO SUSPEND;
 ALTER WAREHOUSE PARTD_WH SET RESOURCE_MONITOR = PARTD_MONITOR;
 
--- Storage: one database with three layers
+-- Storage: one database with three layers (like bronze, silver and gold)
 CREATE DATABASE IF NOT EXISTS PARTD_DB;
-CREATE SCHEMA IF NOT EXISTS PARTD_DB.RAW;
-CREATE SCHEMA IF NOT EXISTS PARTD_DB.CLEAN;
-CREATE SCHEMA IF NOT EXISTS PARTD_DB.ANALYTICS;
+CREATE SCHEMA IF NOT EXISTS PARTD_DB.RAW;        -- files loaded as is
+CREATE SCHEMA IF NOT EXISTS PARTD_DB.CLEAN;      -- typed and cleaned
+CREATE SCHEMA IF NOT EXISTS PARTD_DB.ANALYTICS;  -- tables for reporting
 
 USE WAREHOUSE PARTD_WH;
 USE DATABASE PARTD_DB;
+
+-- Check: should list ANALYTICS, CLEAN and RAW (plus INFORMATION_SCHEMA and PUBLIC)
+SHOW SCHEMAS IN DATABASE PARTD_DB;
